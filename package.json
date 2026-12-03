@@ -1,0 +1,10 @@
+{
+  "name": "poa-clone",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes serve public -l 3000",
+    "crawl": "node scripts/crawl.mjs"
+  }
+}

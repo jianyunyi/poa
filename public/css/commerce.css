@@ -1,0 +1,12 @@
+.pkg-list{display:grid;gap:10px}
+.pkg{border:1px solid var(--line);border-radius:9px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.pkg.popular{border-color:#2aa895;background:#12332e22}
+.pkg b{display:block;font-size:14px}
+.pkg small{color:var(--muted);font-size:12px}
+.pkg .price{margin-left:auto;text-align:right;font-weight:700;color:var(--gold)}
+.pkg button{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:6px;padding:6px 12px}
+.channels{display:grid;gap:8px;margin-bottom:12px}
+.ch{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--panel-2);display:flex;justify-content:space-between;font-size:13px}
+.ch.active{border-color:#2aa895;color:#7fe3cf}
+.addr{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.addr code{flex:1;font-size:11.5px;word-break:break-all;background:var(--panel-2);padding:8px;border-radius:6px;border:1px solid var(--line)}

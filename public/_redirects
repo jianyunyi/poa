@@ -1,0 +1,7 @@
+/zh/*      /index.html?lang=zh-CN   200
+/zh-tw/*   /index.html?lang=zh-tw   200
+/de/*      /index.html?lang=de      200
+/ru/*      /index.html?lang=ru      200
+/ja/*      /index.html?lang=ja      200
+/pt/*      /index.html?lang=pt      200
+/catalog/* /index.html              200

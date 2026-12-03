@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品中心｜多国文档与账单版式模板 - POA.NZ</title>
+<meta name="description" content="浏览英国、德国、中国香港、中国台湾、菲律宾、新加坡和马来西亚等地区的文档版式模板，在线编辑后导出 PDF。">
+<link rel="canonical" href="/catalog">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/catalog.css">
+<link rel="stylesheet" href="/css/workbench.css">
+<link rel="stylesheet" href="/css/commerce.css">
+</head>
+<body>
+<aside class="banner" id="banner">
+  <p><span data-i18n="banner"></span></p>
+  <button class="banner-x" aria-label="关闭">✕</button>
+</aside>
+
+<header class="app-header">
+  <a class="brand" href="/"><svg viewBox="0 0 28 32" aria-hidden="true"><path d="M5 1h12l7 7v22H5z"/><path d="M17 1v8h7M9 15h10M9 20h10M9 25h6"/></svg><span>POA.NZ</span></a>
+  <nav class="nav">
+    <a href="/" data-i18n="nav_home">首页</a>
+    <a href="/catalog" class="active" data-i18n="nav_catalog">商品中心</a>
+    <a href="/catalog" data-i18n="nav_guide">使用指南</a>
+  </nav>
+  <div class="header-tools">
+    <div class="nav-actions" id="authArea"></div>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="zh-CN">简体中文</option>
+      <option value="zh-tw">繁體中文</option><option value="de">Deutsch</option>
+      <option value="ru">Русский</option><option value="ja">日本語</option>
+      <option value="pt">Português</option>
+    </select>
+  </div>
+</header>
+
+<section class="shell">
+  <aside class="rail">
+    <h2 data-i18n="region">国家 / 地区</h2>
+    <div id="regionTabs"></div>
+    <div class="rail-note"><strong data-i18n="rail_note_t"></strong><p data-i18n="rail_note_b"></p></div>
+  </aside>
+
+  <main class="main">
+    <div class="heading">
+      <div class="title"><h1 data-i18n="catalog">商品中心</h1><p data-i18n="catalog_sub">选择模板，在线修改，预览后下载 PDF。</p></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+        <input id="searchInput" type="search" placeholder="搜索模板名称、关键词或机构…" aria-label="搜索模板">
+      </label>
+    </div>
+
+    <div class="tools">
+      <div class="types" id="docTypeGroup"></div>
+      <p class="count" role="status">共 <span id="visibleCount">0</span> 个模板</p>
+      <div class="view-switch"><button id="btnGrid" class="active" aria-label="矩阵视图">▦</button><button id="btnLedger" aria-label="清单视图">☷</button></div>
+    </div>
+
+    <div class="currency-row">
+      <label><span data-i18n="currency"></span>
+        <select id="currency"><option>USD</option><option>CNY</option><option>USDT</option><option>EUR</option><option>HKD</option><option>GBP</option></select>
+      </label>
+      <span id="rate">汇率 · 参考 Coinbase</span>
+      <button class="btn-ghost" id="buyTokens" data-i18n="buy_tokens"></button>
+    </div>
+
+    <div class="grid" id="cardsGrid"></div>
+    <div class="ledger" id="ledgerWrap" hidden><table><thead><tr>
+      <th>地区</th><th>模板名称</th><th>标识</th><th>类型</th><th>规格</th><th>格式</th><th>服务</th><th>操作</th>
+    </tr></thead><tbody id="ledgerBody"></tbody></table></div>
+    <div class="empty" id="empty" hidden><h3 data-i18n="empty"></h3><p data-i18n="empty_sub"></p><button class="btn-outline" id="clearFilters" data-i18n="clear"></button></div>
+  </main>
+</section>
+
+<footer class="site-footer"><a class="brand" href="/"><span>POA.NZ</span></a><span>多国银行流水 · 水电气地址证明 1:1 在线排版系统</span><small>© 2026 POA.NZ</small></footer>
+
+<!-- 工作台 -->
+<div class="modal" id="wbModal" aria-hidden="true">
+  <div class="wb">
+    <div class="wb-head">
+      <div class="wb-left">
+        <button class="btn-ghost" id="wbBack">← 返回模板库</button>
+        <select class="wb-select" id="wbSwitcher"></select>
+        <button class="btn-ghost" id="wbReset" title="恢复初始默认数据">重置</button>
+      </div>
+      <div class="wb-right">
+        <span class="pill" id="wbBalance"></span>
+        <label class="quality">预览画质
+          <select id="wbQuality"><option value="standard">标准预览</option><option value="high">高清预览</option></select>
+        </label>
+        <span class="wb-status" id="wbStatus" role="status"></span>
+        <button class="btn-pkg" id="wbPkg">次数套餐</button>
+        <button class="btn-gold" id="wbPay">下载 PDF</button>
+      </div>
+    </div>
+
+    <div class="wb-body">
+      <aside class="wb-side">
+        <div class="wb-side-head">
+          <h4>编辑内容</h4>
+          <p id="wbHint">点击字段定位文字，或双击预览编辑。</p>
+          <input id="wbFilter" class="wb-filter" placeholder="查找字段">
+          <button class="btn-outline wb-add" id="wbAddText" hidden>＋ 在当前页添加文本框</button>
+        </div>
+        <details class="batch" id="wbBatch">
+          <summary>批量修改</summary>
+          <div class="batch-body">
+            <p>如将 2026-10 替换为 2026-11，保留各笔日期的日。区分大小写。</p>
+            <label>修改方式<select id="batchMode"><option value="replace">查找替换文字</option><option value="set">统一设为同一内容</option></select></label>
+            <label>修改范围<select id="batchScope"><option value="shown">当前筛选结果</option><option value="selected">已勾选字段</option><option value="all">全部字段</option></select></label>
+            <label id="batchFindRow">查找<input id="batchFind" placeholder="例如：2026-10"></label>
+            <label>替换为 / 新内容<input id="batchValue" placeholder="可留空"></label>
+            <div class="batch-actions"><button id="batchSelectAll">勾选筛选结果</button><button id="batchClear">清空勾选</button></div>
+            <p id="batchCount" role="status"></p>
+            <ul id="batchPreview"></ul>
+            <div class="batch-actions"><button id="batchApply" disabled>应用批量修改</button><button id="batchUndo" disabled>撤销本次批量</button></div>
+          </div>
+        </details>
+        <div class="wb-fields" id="wbFields"></div>
+      </aside>
+
+      <div class="wb-canvas" id="wbViewport">
+        <div class="wb-frame" id="wbFrame"></div>
+      </div>
+    </div>
+
+    <div class="wb-mobile-bar">
+      <button class="btn-ghost" id="wbMobileReset">重置内容</button>
+      <button class="btn-gold" id="wbMobilePay">工具 / 下载 PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- 次数包 -->
+<div class="modal" id="pkgModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-head"><h3>次数套餐</h3><button class="x" data-close>✕</button></div>
+  <div id="pkgList" class="pkg-list"></div>
+  <p class="fine">本地演示：余额存于浏览器，未接真实支付。</p>
+</div></div>
+
+<!-- 收款 -->
+<div class="modal" id="payModal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-head"><h3>链上充值</h3><button class="x" data-close>✕</button></div>
+  <div id="payChannels" class="channels"></div>
+  <div class="addr"><code id="payAddr"></code><button class="btn-outline" id="payCopy">复制</button></div>
+  <p class="fine">转账后点「已支付」，本地演示会直接入账。</p>
+  <button class="btn-gold wide" id="payDone">已支付</button>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="/js/i18n.js" defer></script>
+<script src="/js/app.js" type="module"></script>
+</body>
+</html>

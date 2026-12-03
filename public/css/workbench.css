@@ -56,3 +56,8 @@
   .wb{height:calc(100vh - 24px)}
   .wb-mobile-bar{display:flex}
 }
+.page-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;opacity:0;transition:.15s;z-index:3}
+.page:hover .page-tools{opacity:1}
+.page-tools button{width:26px;height:26px;border:1px solid #cbd5e1;border-radius:5px;background:#fffffff2;color:#16202f;font-size:12px;line-height:1}
+.page-tools button:hover{background:#fff;border-color:#2aa895;color:#16776a}
+@media(max-width:900px){.page-tools{opacity:1}}

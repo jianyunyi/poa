@@ -4,7 +4,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const store = {
   get k() { return 'poa_' + this.slug; }, slug: '',
   read(slug) { try { return JSON.parse(localStorage.getItem('poa_' + slug) || 'null'); } catch { return null; } },
-  write(slug, v) { try { localStorage.setItem('poa_' + slug, JSON.stringify(v)); } catch {} },
+  write(slug, v) { try { localStorage.setItem('poa_' + slug, JSON.stringify(v)); } catch { } },
   clear(slug) { localStorage.removeItem('poa_' + slug); }
 };
 
@@ -96,12 +96,13 @@ async function openWb(slug) {
     wb.fields = (m.fields || []).map(f => ({ ...f }));
   } else {
     wb.pages = Array.from({ length: tpl.pages }, () => `/assets/thumb?t=${encodeURIComponent(tpl.thumb)}`);
-    wb.fields = [];
+    wb.fields = []; wb.canAdd = PAGE_ADD.has(slug); wb.canSort = PAGE_SORT.has(slug);
     $('#wbHint').textContent = '该模板尚未抓取字段：双击预览可新增文本框，拖动移动、右下角缩放。';
     $('#wbAddText').hidden = false;
   }
   const saved = store.read(slug);
   if (saved) {
+    if (saved.pages?.length) wb.pages = saved.pages;
     wb.fields.forEach(f => { if (saved.values?.[f.idx] != null) f.value = saved.values[f.idx]; });
     (saved.added || []).forEach(f => wb.fields.push(f));
   }
@@ -127,6 +128,25 @@ function renderPages() {
     const hits = document.createElement('div');
     hits.className = 'hits';
     hits.hidden = true;
+    if (wb.canAdd || wb.canSort) {
+      const bar = document.createElement('div');
+      bar.className = 'page-tools';
+      if (wb.canSort) {
+        bar.innerHTML = `<button type="button" data-act="up" title="上移">↑</button>
+          <button type="button" data-act="down" title="下移">↓</button>`;
+      }
+      if (wb.canAdd) bar.insertAdjacentHTML('beforeend', `<button type="button" data-act="copy" title="复制本页">⧉</button>`);
+      if (wb.canSort) bar.insertAdjacentHTML('beforeend', `<button type="button" data-act="del" title="删除本页">✕</button>`);
+      bar.onclick = ev => {
+        ev.stopPropagation();
+        const act = ev.target.closest('[data-act]')?.dataset.act;
+        if (act === 'up') movePage(pi, -1);
+        else if (act === 'down') movePage(pi, 1);
+        else if (act === 'del') removePage(pi);
+        else if (act === 'copy') addPage(pi, true);
+      };
+      wrap.append(bar);
+    }
     wrap.append(img, hits);
     frame.append(wrap);
   });
@@ -276,7 +296,33 @@ function inlineEdit(idx) {
   wb.editing = { el: form };
   ta.focus(); ta.select();
 }
-
+function reindexFields(from, delta) {
+  wb.fields.forEach(f => { if (f.page >= from) f.page += delta; });
+}
+function addPage(afterIndex, copy) {
+  const src = copy ? wb.pages[afterIndex] : BLANK_PAGE;
+  wb.pages.splice(afterIndex + 1, 0, src);
+  reindexFields(afterIndex + 1, 1);
+  wb.currentPage = afterIndex + 1;
+  renderPages(); renderFields(); saveDraft();
+  toast(copy ? '已复制本页' : '已插入空白页');
+}
+function removePage(index) {
+  if (wb.pages.length <= 1) return toast('至少保留一页');
+  wb.pages.splice(index, 1);
+  wb.fields = wb.fields.filter(f => f.page !== index);
+  wb.fields.forEach(f => { if (f.page > index) f.page -= 1; });
+  wb.currentPage = Math.max(0, index - 1);
+  renderPages(); renderFields(); saveDraft();
+  toast('已删除该页');
+}
+function movePage(index, dir) {
+  const to = index + dir;
+  if (to < 0 || to >= wb.pages.length) return;
+  [wb.pages[index], wb.pages[to]] = [wb.pages[to], wb.pages[index]];
+  wb.fields.forEach(f => { if (f.page === index) f.page = to; else if (f.page === to) f.page = index; });
+  renderPages(); renderFields(); saveDraft();
+}
 function addText() {
   const idx = 'n' + Date.now().toString(36);
   const f = { idx, label: '自定义文字', page: wb.currentPage, multiline: true, value: '新文字', rects: [{ x: 0.12, y: 0.12, width: 0.3, height: 0.04 }], added: true };
@@ -291,7 +337,7 @@ function saveDraft() {
   wb.fields.forEach(f => {
     if (f.added) added.push(f); else values[f.idx] = f.value;
   });
-  store.write(wb.tpl.slug, { values, added });
+  store.write(wb.tpl.slug, { values, added,pages: wb.pages });
 }
 
 /* ---------- 批量 ---------- */
@@ -339,7 +385,7 @@ function applyBatch(undo = false) {
 /* ---------- 导出 ---------- */
 async function shoot(pageEl) {
   const img = pageEl.querySelector('img');
-  await img.decode().catch(() => {});
+  await img.decode().catch(() => { });
   const w = img.naturalWidth || 1000, h = img.naturalHeight || 1414;
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
@@ -414,6 +460,9 @@ const CHANNELS = [
   ['USDT', 'BASE'], ['USDT', 'BEP20 (BSC)'], ['USDC', 'Arbitrum'], ['USDT', 'Arbitrum'], ['USDC', 'BEP20 (BSC)'], ['USDC', 'BASE'],
 ];
 const ADDR = '0xA093392E7Fb27e690421efD020Adc799a8c6c629';
+const PAGE_ADD = new Set(['de-wise-eur', 'uk-ulster', 'tw-hsbc', 'sg-pacificlight', 'sg-spservices', 'my-lhdn']);
+const PAGE_SORT = new Set(['de-wise-eur', 'uk-ulster']);
+const BLANK_PAGE = '/assets/blank-a4.svg';
 
 function openPkgs() {
   $('#pkgList').innerHTML = PKGS.map(p => `
